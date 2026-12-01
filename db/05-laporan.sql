@@ -25,58 +25,58 @@
 -- SELECT * FROM <awalan>_query_utama;
 
 -- Implementasi proyek Wondr (mengikuti 01-ddl.sql).
--- Tabel DDL tidak memakai awalan; view tetap memakai awalan WND_ sesuai ketentuan nama view.
+-- Tabel DDL tidak memakai awalan; view tetap memakai awalan CS_ sesuai ketentuan nama view.
 
 -- 1. Ringkasan panggilan per nasabah dan status (data SIM saja)
-CREATE OR REPLACE VIEW wnd_lap_ringkasan AS
+CREATE OR REPLACE VIEW CS_LAP_RINGKASAN AS
 SELECT c.cif_number, c.full_name, s.status,
        COUNT(*) AS total_panggilan,
        ROUND(AVG(s.duration_sec)) AS rata_rata_detik
-FROM customer c
-JOIN call_session s ON s.customer_id = c.id
+FROM CUSTOMER c
+JOIN CALL_SESSION s ON s.customer_id = c.id
 WHERE c.cif_number LIKE 'SIM-CIF-%'
 GROUP BY c.cif_number, c.full_name, s.status;
 
 -- 2. Nasabah core banking yang belum punya rekening (expected: SIM-CIF-04)
-CREATE OR REPLACE VIEW wnd_lap_tanpa_pasangan AS
+CREATE OR REPLACE VIEW CS_LAP_TANPA_PASANGAN AS
 SELECT c.cif_number, c.full_name
-FROM cb_customer c
-LEFT JOIN cb_account a ON a.customer_id = c.id
+FROM CB_CUSTOMER c
+LEFT JOIN CB_ACCOUNT a ON a.customer_id = c.id
 WHERE c.cif_number LIKE 'SIM-CIF-%'
   AND a.id IS NULL;
 
 -- 3. Pelanggaran aturan bisnis yang tidak dijaga constraint (data sehat = 0 baris)
-CREATE OR REPLACE VIEW wnd_cek_validasi AS
+CREATE OR REPLACE VIEW CS_CEK_VALIDASI AS
 SELECT a.employee_code AS kode, 'Role staf untuk profil agent bukan AGENT' AS masalah
-FROM agent a
-JOIN staff_user u ON u.id = a.user_id
+FROM AGENT a
+JOIN STAFF_USER u ON u.id = a.user_id
 WHERE u.role <> 'AGENT'
 UNION ALL
 SELECT s.call_uuid, 'Urutan waktu panggilan tidak valid'
-FROM call_session s
+FROM CALL_SESSION s
 WHERE s.answered_at < s.queued_at
    OR s.ended_at < s.queued_at
    OR s.ended_at < s.answered_at
 UNION ALL
 SELECT s.call_uuid, 'Kartu diblokir sebelum identitas nasabah terverifikasi'
-FROM call_session s
-JOIN call_event e ON e.call_id = s.id AND e.event_type = 'CARD_BLOCKED'
+FROM CALL_SESSION s
+JOIN CALL_EVENT e ON e.call_id = s.id AND e.event_type = 'CARD_BLOCKED'
 WHERE s.verification_status NOT IN ('VERIFIED', 'LOGGED_IN')
 UNION ALL
 SELECT c.masked_number, 'Kartu ACTIVE masih menyimpan data blokir'
-FROM cb_card c
+FROM CB_CARD c
 WHERE c.status = 'ACTIVE' AND (c.blocked_at IS NOT NULL OR c.block_ref IS NOT NULL);
 
 -- 4. Query utama aplikasi: riwayat panggilan satu nasabah dalam satu bulan
-CREATE OR REPLACE VIEW wnd_query_utama AS
+CREATE OR REPLACE VIEW CS_QUERY_UTAMA AS
 SELECT s.call_uuid, s.call_reason, s.status, s.queued_at
-FROM call_session s
-WHERE s.customer_id = (SELECT id FROM customer WHERE cif_number = 'UJI-CIF-0001')
+FROM CALL_SESSION s
+WHERE s.customer_id = (SELECT id FROM CUSTOMER WHERE cif_number = 'UJI-CIF-0001')
   AND s.queued_at >= TIMESTAMP '2026-03-01 00:00:00'
   AND s.queued_at <  TIMESTAMP '2026-04-01 00:00:00';
 
 -- Tampilkan hasilnya
-SELECT * FROM wnd_lap_ringkasan ORDER BY cif_number, status;
-SELECT * FROM wnd_lap_tanpa_pasangan;
-SELECT COUNT(*) AS baris_bermasalah FROM wnd_cek_validasi;
-SELECT * FROM wnd_query_utama ORDER BY queued_at;
+SELECT * FROM CS_LAP_RINGKASAN ORDER BY cif_number, status;
+SELECT * FROM CS_LAP_TANPA_PASANGAN;
+SELECT COUNT(*) AS baris_bermasalah FROM CS_CEK_VALIDASI;
+SELECT * FROM CS_QUERY_UTAMA ORDER BY queued_at;

@@ -130,13 +130,13 @@ flowchart TB
 
 ## Laporan untuk dashboard
 
-> TODO sesi 23: tempel hasil `SELECT * FROM <awalan>_lap_ringkasan` (ringkas), lalu hasil tiga view lain.
+> TODO sesi 23: tempel hasil `SELECT * FROM CS_LAP_RINGKASAN` (ringkas), lalu hasil tiga view lain.
 
 | View | Hasil |
 | --- | --- |
-| `<AWALAN>_LAP_TANPA_PASANGAN` | TODO |
-| `<AWALAN>_CEK_VALIDASI` | 0 baris |
-| `<AWALAN>_QUERY_UTAMA` | TODO |
+| `CS_LAP_TANPA_PASANGAN` | TODO |
+| `CS_CEK_VALIDASI` | 0 baris |
+| `CS_QUERY_UTAMA` | TODO |
 
 ## Pertanyaan bisnis
 
@@ -162,7 +162,7 @@ flowchart TB
 
 1. Masalah, ide dan produk BNI yang dikaitkan, fitur MVP (30 detik).
 2. ERD: entity pusat, relasi, tabel user + role, perubahan dari starter beserta alasannya, satu aturan data penting.
-3. Demo: `00-run-all.sql`, satu perintah dari `03-test-invalid.sql`, view `<awalan>_lap_ringkasan`.
+3. Demo: `00-run-all.sql`, satu perintah dari `03-test-invalid.sql`, view `CS_LAP_RINGKASAN`.
 4. Peta fitur: 2-3 endpoint pertama.
 
 ## Checklist sebelum presentasi
@@ -171,7 +171,7 @@ flowchart TB
 - [ ] ERD punya tabel user + role; ERD dan data dictionary sama dengan tabel di database.
 - [ ] Bagian "Perubahan dari starter" di `docs/starter-changes.md` terisi.
 - [ ] `03-test-invalid.sql` minimal 3 perintah ditolak, kode ORA dicatat di komentar.
-- [ ] Empat view Lab 23 ada; `<awalan>_cek_validasi` 0 baris.
+- [ ] Empat view Lab 23 ada; `CS_CEK_VALIDASI` 0 baris.
 - [ ] Bagian "Bukti cek" terisi.
 - [ ] Posisi ide terhadap produk BNI terisi dan titik integrasinya ada di ERD.
 - [ ] Semua bagian `TODO` di README terisi.
